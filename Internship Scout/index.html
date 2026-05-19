@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Internship Scout</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">IS</span>
+          <div>
+            <h1>Internship Scout</h1>
+            <p>Summer 2027 SWE pipeline</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Views">
+          <button class="nav-tab active" data-view="discover" type="button">Discover</button>
+          <button class="nav-tab" data-view="queue" type="button">Apply Queue</button>
+          <button class="nav-tab" data-view="sheet" type="button">Spreadsheet</button>
+          <button class="nav-tab" data-view="profile" type="button">Profile</button>
+        </nav>
+
+        <section class="source-panel" aria-labelledby="sources-title">
+          <h2 id="sources-title">Sources</h2>
+          <label><input type="checkbox" name="source" value="Greenhouse" checked /> Greenhouse</label>
+          <label><input type="checkbox" name="source" value="Lever" checked /> Lever</label>
+          <label><input type="checkbox" name="source" value="Workday" checked /> Workday</label>
+          <label><input type="checkbox" name="source" value="Handshake" /> Handshake</label>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Software Engineering Internships</p>
+            <h2 id="view-title">Discover roles</h2>
+          </div>
+          <div class="topbar-actions">
+            <button id="loadScrapedBtn" class="button secondary" type="button">Load Scraped Jobs</button>
+            <button id="exportCsvBtn" class="button secondary" type="button">Export CSV</button>
+            <button id="clearDemoBtn" class="button secondary" type="button">Clear</button>
+          </div>
+        </header>
+
+        <section class="view active" id="discover-view" aria-labelledby="discover-heading">
+          <div class="control-strip">
+            <div class="field grow">
+              <label for="keywords">Keywords</label>
+              <input id="keywords" type="search" value="software engineer intern summer 2027" />
+            </div>
+            <div class="field">
+              <label for="location">Location</label>
+              <select id="location">
+                <option>United States</option>
+                <option>Remote</option>
+                <option>New York, NY</option>
+                <option>San Francisco, CA</option>
+                <option>Seattle, WA</option>
+              </select>
+            </div>
+            <button id="scanBtn" class="button primary" type="button">Demo Scan</button>
+          </div>
+
+          <div class="filter-strip" aria-label="Job filters">
+            <div class="field">
+              <label for="filterText">Search</label>
+              <input id="filterText" type="search" placeholder="Role, company, source" />
+            </div>
+            <div class="field">
+              <label for="filterSource">Source</label>
+              <select id="filterSource">
+                <option value="">All sources</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterStatus">Status</label>
+              <select id="filterStatus">
+                <option value="">All active</option>
+                <option value="Review">Needs review</option>
+                <option value="Approved">Approved</option>
+                <option value="Queued">Queued</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterLocation">Location</label>
+              <input id="filterLocation" type="search" placeholder="Remote, NY, CA" />
+            </div>
+            <div class="field">
+              <label for="filterCompany">Company</label>
+              <input id="filterCompany" type="search" placeholder="Company name" />
+            </div>
+            <button id="resetFiltersBtn" class="button secondary" type="button">Reset Filters</button>
+          </div>
+
+          <div class="metrics-grid" aria-label="Pipeline metrics">
+            <article class="metric">
+              <span>Matches</span>
+              <strong id="matchCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>In queue</span>
+              <strong id="queueCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Applied</span>
+              <strong id="appliedCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Needs review</span>
+              <strong id="reviewCount">0</strong>
+            </article>
+          </div>
+
+          <div class="split-layout">
+            <section class="panel" aria-labelledby="results-heading">
+              <div class="panel-header">
+                <h3 id="results-heading">Discovered roles</h3>
+                <span id="scanStatus" class="status-pill">Idle</span>
+              </div>
+              <div id="filterSummary" class="filter-summary"></div>
+              <div id="jobResults" class="job-list"></div>
+            </section>
+
+            <section class="panel" aria-labelledby="signals-heading">
+              <div class="panel-header">
+                <h3 id="signals-heading">Fit signals</h3>
+              </div>
+              <div id="signalList" class="signal-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="queue-view" aria-labelledby="queue-heading">
+          <div class="panel full">
+            <div class="panel-header">
+              <h3 id="queue-heading">Approved application queue</h3>
+              <button id="markAppliedBtn" class="button secondary" type="button">Mark Selected Applied</button>
+            </div>
+            <div id="queueList" class="queue-list"></div>
+          </div>
+        </section>
+
+        <section class="view" id="sheet-view" aria-labelledby="sheet-heading">
+          <div class="panel full">
+            <div class="panel-header">
+              <h3 id="sheet-heading">Application spreadsheet</h3>
+              <button id="addManualBtn" class="button secondary" type="button">Add Row</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Role</th>
+                    <th>Location</th>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>URL</th>
+                  </tr>
+                </thead>
+                <tbody id="sheetBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="profile-view" aria-labelledby="profile-heading">
+          <form id="profileForm" class="panel profile-grid">
+            <div class="panel-header full-row">
+              <h3 id="profile-heading">Candidate profile</h3>
+              <button class="button primary" type="submit">Save Profile</button>
+            </div>
+            <label class="field">
+              <span>Full name</span>
+              <input name="name" autocomplete="name" />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input name="email" type="email" autocomplete="email" />
+            </label>
+            <label class="field">
+              <span>School</span>
+              <input name="school" />
+            </label>
+            <label class="field">
+              <span>Graduation</span>
+              <input name="graduation" value="May 2028" />
+            </label>
+            <label class="field full-row">
+              <span>Resume link</span>
+              <input name="resume" placeholder="https://..." />
+            </label>
+            <label class="field full-row">
+              <span>Skills</span>
+              <textarea name="skills" rows="4">JavaScript, TypeScript, Python, React, Node.js, SQL</textarea>
+            </label>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <template id="jobCardTemplate">
+      <article class="job-card">
+        <div>
+          <div class="job-title-row">
+            <h4></h4>
+            <span class="source-badge"></span>
+          </div>
+          <p class="company-line"></p>
+          <div class="tag-row"></div>
+        </div>
+        <div class="job-actions">
+          <a class="button ghost" target="_blank" rel="noreferrer">Open</a>
+          <button class="button secondary add-btn" type="button">Add to Sheet</button>
+          <button class="button primary queue-btn" type="button">Queue Apply</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
